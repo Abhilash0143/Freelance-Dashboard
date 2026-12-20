@@ -76,6 +76,32 @@ const FALLBACK_GALLERY = [
   },
 ];
 
+const FALLBACK_DENTAL_IMAGE =
+  'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=900&q=80';
+
+function resolveImageSrc(item, fallback = '') {
+  if (!item) return fallback;
+  if (typeof item === 'string') return item.trim() || fallback;
+  return (
+    item.url ||
+    item.image ||
+    item.src ||
+    item.img ||
+    item.photo ||
+    ''
+  ).trim() || fallback;
+}
+
+function handleImgError(e, fallback = FALLBACK_DENTAL_IMAGE) {
+  const img = e.currentTarget;
+  if (img.dataset.fallbackApplied === 'true') {
+    img.style.display = 'none';
+    return;
+  }
+  img.dataset.fallbackApplied = 'true';
+  img.src = fallback;
+}
+
 function getServiceTitle(service) {
   if (!service) return 'Treatment';
   if (typeof service === 'string') return service;
@@ -173,10 +199,19 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
       ? content.testimonials
       : [];
   const faqs = Array.isArray(content.faqs) ? content.faqs : [];
-  const galleryItems =
+  const normalizedGallery = (
     Array.isArray(content.gallery) && content.gallery.length > 0
       ? content.gallery
-      : FALLBACK_GALLERY;
+      : FALLBACK_GALLERY
+  )
+    .map((item) => ({
+      src: resolveImageSrc(item, ''),
+      caption:
+        typeof item === 'string'
+          ? business_name
+          : item?.caption || item?.title || item?.alt || business_name,
+    }))
+    .filter((item) => Boolean(item.src));
 
   const hours = formatHours(content.hours || contact.hours, 'Mon–Sat: 9:30 AM – 8:00 PM');
   const mapEmbedUrl = resolveMapEmbedUrl(contact);
@@ -230,10 +265,11 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
           team: [],
         };
 
-  const aboutImage =
-    aboutData.image ||
-    content.hero_image ||
-    'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=80';
+  const heroImageSrc = resolveImageSrc(content.hero_image, '');
+  const aboutImage = resolveImageSrc(
+    aboutData.image,
+    heroImageSrc || FALLBACK_DENTAL_IMAGE
+  );
   const aboutHighlights =
     Array.isArray(aboutData.highlights) && aboutData.highlights.length > 0
       ? aboutData.highlights
@@ -311,10 +347,11 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
         <>
           {/* 1. Full-Bleed Hero Banner */}
           <section className="relative flex min-h-[480px] items-center overflow-hidden bg-slate-950 pb-16 pt-16 text-white md:min-h-[540px] md:pb-20">
-            {content.hero_image && (
+            {heroImageSrc && (
               <img
-                src={content.hero_image}
+                src={heroImageSrc}
                 alt={business_name}
+                onError={handleImgError}
                 className="absolute inset-0 h-full w-full object-cover opacity-60"
               />
             )}
@@ -444,9 +481,10 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
                   {services.map((service, idx) => {
                     const title = getServiceTitle(service);
                     const desc = getServiceDesc(service);
-                    const cardImg =
-                      service.image ||
-                      FALLBACK_SERVICE_IMAGES[idx % FALLBACK_SERVICE_IMAGES.length];
+                    const cardImg = resolveImageSrc(
+                      service.image || service,
+                      FALLBACK_SERVICE_IMAGES[idx % FALLBACK_SERVICE_IMAGES.length]
+                    );
                     const priceHint = service.price_hint || service.price || service.duration || 'Consultation';
                     const bookUrl = buildWhatsappUrl(
                       contact.whatsapp,
@@ -463,6 +501,8 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
                           <img
                             src={cardImg}
                             alt={title}
+                            loading="lazy"
+                            onError={handleImgError}
                             className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
                           />
                           {service.category && (
@@ -530,6 +570,8 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
                       <img
                         src={aboutImage}
                         alt={`Inside ${business_name}`}
+                        loading="lazy"
+                        onError={handleImgError}
                         className="h-full w-full object-cover"
                       />
                     </div>
@@ -750,20 +792,28 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
               </div>
 
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                {galleryItems.slice(0, 4).map((item, idx) => (
+                {normalizedGallery.slice(0, 4).map((item, idx) => (
                   <div
                     key={idx}
                     className={`group relative h-56 overflow-hidden bg-slate-200 shadow-sm ${tokens.imageRadius}`}
                   >
                     <img
-                      src={item.image}
-                      alt={item.title || business_name}
+                      src={item.src}
+                      alt={item.caption}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      onError={(e) =>
+                        handleImgError(
+                          e,
+                          FALLBACK_GALLERY[idx % FALLBACK_GALLERY.length].image
+                        )
+                      }
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
-                    {item.title && (
+                    {item.caption && (
                       <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-slate-900 opacity-0 transition-opacity group-hover:opacity-100">
-                        {item.title}
+                        {item.caption}
                       </span>
                     )}
                   </div>
@@ -968,7 +1018,13 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
 
             <div className="lg:col-span-5">
               <div className={`aspect-[4/3] overflow-hidden shadow-md ${tokens.imageRadius}`}>
-                <img src={aboutImage} alt={business_name} className="h-full w-full object-cover" />
+                <img
+                  src={aboutImage}
+                  alt={business_name}
+                  loading="lazy"
+                  onError={handleImgError}
+                  className="h-full w-full object-cover"
+                />
               </div>
               <div className={`mt-4 border border-slate-200 bg-slate-50 p-4 ${tokens.cardRadius}`}>
                 <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-900">
@@ -996,12 +1052,22 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
                   ]
               ).map((member, idx) => (
                 <div key={idx} className={`flex h-full flex-col border border-slate-200 bg-white p-6 shadow-sm ${tokens.cardRadius}`}>
-                  <div
-                    className={`flex h-11 w-11 items-center justify-center text-base font-bold text-white ${tokens.buttonRadius}`}
-                    style={{ backgroundColor: tokens.primary }}
-                  >
-                    {(member.name || 'D').charAt(0)}
-                  </div>
+                  {member.image ? (
+                    <img
+                      src={resolveImageSrc(member.image, '')}
+                      alt={member.name || 'Doctor'}
+                      loading="lazy"
+                      onError={handleImgError}
+                      className={`h-14 w-14 object-cover shadow-sm ${tokens.buttonRadius}`}
+                    />
+                  ) : (
+                    <div
+                      className={`flex h-11 w-11 items-center justify-center text-base font-bold text-white ${tokens.buttonRadius}`}
+                      style={{ backgroundColor: tokens.primary }}
+                    >
+                      {(member.name || 'D').charAt(0)}
+                    </div>
+                  )}
                   <h3 className="mt-4 text-base font-bold text-slate-900">{member.name}</h3>
                   {member.role && (
                     <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: tokens.accent }}>
@@ -1099,9 +1165,10 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
                     const title = getServiceTitle(service);
                     const desc = getServiceDesc(service);
                     const cat = service.category || 'Treatment';
-                    const cardImg =
-                      service.image ||
-                      FALLBACK_SERVICE_IMAGES[idx % FALLBACK_SERVICE_IMAGES.length];
+                    const cardImg = resolveImageSrc(
+                      service.image || service,
+                      FALLBACK_SERVICE_IMAGES[idx % FALLBACK_SERVICE_IMAGES.length]
+                    );
                     const priceHint =
                       service.price_hint || service.price || service.duration || 'Consultation';
                     const serviceWa = buildWhatsappUrl(
@@ -1118,6 +1185,8 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
                           <img
                             src={cardImg}
                             alt={title}
+                            loading="lazy"
+                            onError={handleImgError}
                             className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
                           />
                           <span

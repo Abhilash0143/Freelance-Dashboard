@@ -62,6 +62,21 @@ function formatCurrency(amount, currency = 'INR') {
   }
 }
 
+const isLocalHost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1');
+
+function getProductionDemoUrl(demo) {
+  return `https://demos.abhiview.in/${demo.category}/${demo.slug}`;
+}
+
+function getPreviewHref(demo) {
+  return isLocalHost
+    ? `/${demo.category}/${demo.slug}`
+    : getProductionDemoUrl(demo);
+}
+
 function getInitials(name = '') {
   return (
     String(name || 'AB')
@@ -220,7 +235,7 @@ export default function AdminDashboard({ isLocalPreview, onSignOut }) {
   }, [demos, documents]);
 
   async function handleCopyLink(demo) {
-    const url = `https://demos.abhiview.in/${demo.category}/${demo.slug}`;
+    const url = getProductionDemoUrl(demo);
     try {
       await navigator.clipboard.writeText(url);
     } catch {
@@ -628,7 +643,7 @@ export default function AdminDashboard({ isLocalPreview, onSignOut }) {
                               {demo.business_name}
                             </h3>
                             <p className="truncate font-mono text-[11px] text-slate-500">
-                              /{demo.category}/{demo.slug}
+                              demos.abhiview.in/{demo.category}/{demo.slug}
                             </p>
                           </div>
                         </div>
@@ -688,15 +703,15 @@ export default function AdminDashboard({ isLocalPreview, onSignOut }) {
                           )}
                           Copy Link
                         </button>
-                        <Link
-                          to={`/${demo.category}/${demo.slug}`}
+                        <a
+                          href={getPreviewHref(demo)}
                           target="_blank"
                           rel="noreferrer"
                           className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
-                          Preview
-                        </Link>
+                          Open Preview
+                        </a>
                         <button
                           type="button"
                           onClick={() => navigate(`/documents/${demo.id}`)}
