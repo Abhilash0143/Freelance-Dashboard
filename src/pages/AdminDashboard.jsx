@@ -23,6 +23,7 @@ import {
   Layers,
   CheckCircle2,
   FileCheck2,
+  FileSignature,
 } from 'lucide-react';
 import {
   fetchAllDemos,
@@ -418,6 +419,14 @@ export default function AdminDashboard({ isLocalPreview, onSignOut }) {
             <FileText className="h-4 w-4" />
             Document Generator
           </Link>
+
+          <Link
+            to="/contracts"
+            className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+          >
+            <FileSignature className="h-4 w-4" />
+            Contracts
+          </Link>
         </nav>
 
         <div className="border-t border-white/10 p-4">
@@ -628,7 +637,8 @@ export default function AdminDashboard({ isLocalPreview, onSignOut }) {
                             <img
                               src={demo.content.logo_url}
                               alt={demo.business_name}
-                              className="h-11 w-11 shrink-0 rounded-xl object-cover ring-1 ring-slate-200"
+                              referrerPolicy="no-referrer"
+                              className="h-10 w-auto max-w-[120px] shrink-0 object-contain object-left rounded-none"
                             />
                           ) : (
                             <div
@@ -846,6 +856,13 @@ export default function AdminDashboard({ isLocalPreview, onSignOut }) {
           <History className="h-5 w-5" />
           History
         </button>
+        <Link
+          to="/contracts"
+          className="flex flex-col items-center gap-0.5 text-[11px] font-semibold text-slate-500"
+        >
+          <FileSignature className="h-5 w-5" />
+          Contracts
+        </Link>
         <Link
           to="/documents"
           className="flex flex-col items-center gap-0.5 text-[11px] font-semibold text-slate-500"

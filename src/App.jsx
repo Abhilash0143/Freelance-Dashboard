@@ -10,6 +10,7 @@ import {
 import AuthGate from './components/AuthGate';
 import AdminDashboard from './pages/AdminDashboard';
 import DocumentGenerator from './pages/DocumentGenerator';
+import ContractGenerator from './pages/ContractGenerator';
 import DemoViewer, { DemoNotFound } from './pages/DemoViewer';
 
 function isDashboardHostname() {
@@ -131,6 +132,32 @@ export default function App() {
               <ProtectedRoute>
                 {({ isLocalPreview, onSignOut }) => (
                   <DocumentGenerator
+                    isLocalPreview={isLocalPreview}
+                    onSignOut={onSignOut}
+                  />
+                )}
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/contracts"
+            element={
+              <ProtectedRoute>
+                {({ isLocalPreview, onSignOut }) => (
+                  <ContractGenerator
+                    isLocalPreview={isLocalPreview}
+                    onSignOut={onSignOut}
+                  />
+                )}
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/contracts/:demoId"
+            element={
+              <ProtectedRoute>
+                {({ isLocalPreview, onSignOut }) => (
+                  <ContractGenerator
                     isLocalPreview={isLocalPreview}
                     onSignOut={onSignOut}
                   />

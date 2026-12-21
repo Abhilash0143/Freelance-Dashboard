@@ -346,7 +346,7 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
       {activePage === 'home' && (
         <>
           {/* 1. Full-Bleed Hero Banner */}
-          <section className="relative flex min-h-[480px] items-center overflow-hidden bg-slate-950 pb-16 pt-16 text-white md:min-h-[540px] md:pb-20">
+          <section className="relative flex min-h-[70vh] items-center overflow-hidden bg-slate-950 pb-14 pt-14 text-white md:min-h-[82vh] md:pb-20">
             {heroImageSrc && (
               <img
                 src={heroImageSrc}
@@ -355,7 +355,7 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
                 className="absolute inset-0 h-full w-full object-cover opacity-60"
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/65 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/65 to-slate-900/30" />
             <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="max-w-2xl">
                 <span
@@ -366,23 +366,23 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
                 </span>
 
                 <h1
-                  className="mt-5 text-3xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[54px]"
+                  className="mt-5 text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-6xl"
                   style={tokens.headingStyle}
                 >
                   {heroTitle}
                 </h1>
 
-                <p className="mt-4 max-w-xl text-base leading-relaxed text-white/90">
+                <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/90 sm:text-base lg:text-lg">
                   {heroSubtitle}
                 </p>
 
-                <div className="mt-7 flex flex-wrap items-center gap-3">
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
                   {waUrl ? (
                     <a
                       href={waUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className={`inline-flex items-center gap-2 px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:opacity-90 ${tokens.buttonRadius}`}
+                      className={`inline-flex min-h-[46px] w-full items-center justify-center gap-2 px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:opacity-90 sm:w-auto ${tokens.buttonRadius}`}
                       style={{ backgroundColor: tokens.accent }}
                     >
                       <MessageCircle className="h-4 w-4" />
@@ -391,7 +391,7 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
                   ) : (
                     <Link
                       to={buildPagePath(basePath, 'contact')}
-                      className={`inline-flex items-center gap-2 px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:opacity-90 ${tokens.buttonRadius}`}
+                      className={`inline-flex min-h-[46px] w-full items-center justify-center gap-2 px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:opacity-90 sm:w-auto ${tokens.buttonRadius}`}
                       style={{ backgroundColor: tokens.accent }}
                     >
                       {heroCtaText}
@@ -399,7 +399,7 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
                   )}
                   <Link
                     to={buildPagePath(basePath, 'services')}
-                    className={`inline-flex items-center gap-2 border border-white/40 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20 ${tokens.buttonRadius}`}
+                    className={`inline-flex min-h-[46px] w-full items-center justify-center gap-2 border border-white/40 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20 sm:w-auto ${tokens.buttonRadius}`}
                   >
                     Explore Treatments
                     <ArrowRight className="h-4 w-4" />
@@ -410,19 +410,19 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
           </section>
 
           {/* 2. Frosted Light Glassmorphic Stats Bar */}
-          <div className="relative z-20 -mt-12 px-4 sm:px-6 lg:px-8">
+          <div className="relative z-20 -mt-8 px-4 sm:px-6 md:-mt-10 lg:px-8">
             <div
               className={`mx-auto grid max-w-7xl grid-cols-2 divide-y divide-slate-200/70 border border-white/90 bg-white/75 shadow-[0_12px_40px_rgba(15,23,42,0.10)] ring-1 ring-slate-900/5 backdrop-blur-xl md:grid-cols-4 md:divide-x md:divide-y-0 ${tokens.cardRadius}`}
             >
               {stats.map((stat, idx) => (
-                <div key={idx} className="px-5 py-5 text-center sm:py-6">
+                <div key={idx} className="p-4 text-center md:p-6">
                   <p
-                    className="text-2xl font-extrabold tracking-tight sm:text-3xl"
+                    className="text-xl font-extrabold tracking-tight sm:text-2xl md:text-3xl"
                     style={{ ...tokens.headingStyle, color: tokens.primary }}
                   >
                     {stat.value}
                   </p>
-                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                  <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-slate-600 sm:text-[11px]">
                     {stat.label}
                   </p>
                 </div>
@@ -449,7 +449,7 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
           </div>
 
           {/* 4. Services / Treatments (Uniform 4-Column Grid on Dot-Pattern Surface) */}
-          <section className="bg-slate-50 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] py-12 [background-size:20px_20px] md:py-16">
+          <section className="bg-slate-50 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] py-10 [background-size:20px_20px] md:py-16">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end md:mb-10">
                 <div>

@@ -1,7 +1,7 @@
 export const DEFAULT_PAGES_BY_CATEGORY = {
   clinic: ['home', 'about', 'services', 'faq', 'contact'],
   boutique: ['home', 'catalog', 'about', 'contact'],
-  agency: ['home', 'services', 'work', 'pricing', 'contact'],
+  agency: ['home', 'services', 'work', 'about', 'contact'],
 };
 
 export const PAGE_LABELS = {
@@ -90,9 +90,33 @@ export function resolveMapEmbedUrl(contact = {}) {
 }
 
 export function resolveDirectionsUrl(contact = {}, businessName = '') {
+  if (contact.maps_directions_url && String(contact.maps_directions_url).trim()) {
+    return String(contact.maps_directions_url).trim();
+  }
   const query = [businessName, contact.address].filter(Boolean).join(', ').trim();
   if (!query) return null;
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+
+export function resolveImageSrc(item, fallback = '') {
+  if (!item) return fallback;
+  if (typeof item === 'string') return item.trim() || fallback;
+  return (
+    item.url ||
+    item.image ||
+    item.src ||
+    item.img ||
+    item.photo ||
+    ''
+  ).trim() || fallback;
+}
+
+export function isValidLogoUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  if (!/^https?:\/\//i.test(trimmed) && !trimmed.startsWith('/')) return false;
+  return true;
 }
 
 export function injectGoogleFont(fontName) {

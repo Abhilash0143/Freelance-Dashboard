@@ -297,11 +297,13 @@ export default function BoutiqueTemplate({ demo, subPath = '', basePath = '' }) 
                   onClick={() => setSelectedProduct(product)}
                   className="group text-left"
                 >
-                <div className={`aspect-[4/3] overflow-hidden bg-stone-100 ${tokens.imageRadius}`}>
+                <div className={`aspect-[4/5] overflow-hidden bg-stone-100 ${tokens.imageRadius}`}>
                   {product.image && (
                     <img
                       src={product.image}
                       alt={product.name}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   )}
@@ -391,12 +393,14 @@ export default function BoutiqueTemplate({ demo, subPath = '', basePath = '' }) 
                   <button
                     type="button"
                     onClick={() => setSelectedProduct(product)}
-                    className="group relative block h-44 w-full overflow-hidden bg-stone-100 text-left"
+                    className="group relative block aspect-[4/5] w-full overflow-hidden bg-stone-100 text-left"
                   >
                     {product.image && (
                       <img
                         src={product.image}
                         alt={product.name}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     )}

@@ -13,7 +13,12 @@ import {
   Globe,
   ExternalLink,
 } from 'lucide-react';
-import { PAGE_LABELS, buildPagePath, formatHours } from './templateUtils';
+import {
+  PAGE_LABELS,
+  buildPagePath,
+  formatHours,
+  isValidLogoUrl,
+} from './templateUtils';
 
 export default function TemplateShell({
   businessName,
@@ -35,6 +40,13 @@ export default function TemplateShell({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
+  const logoUrl = content?.logo_url?.trim() || '';
+  const hasValidLogo = Boolean(logoUrl) && !logoFailed;
+
+  useEffect(() => {
+    setLogoFailed(false);
+  }, [logoUrl]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -60,18 +72,25 @@ export default function TemplateShell({
     .map((w) => w.charAt(0).toUpperCase())
     .join('');
 
-  // Top 4 services or products for Footer column 3
-  const footerOfferings = Array.isArray(content.services) && content.services.length > 0
-    ? content.services.slice(0, 4).map((s) => ({
-        label: s.name,
-        to: buildPagePath(basePath, pages.includes('services') ? 'services' : pages.includes('catalog') ? 'catalog' : 'home'),
-      }))
-    : Array.isArray(content.products) && content.products.length > 0
-    ? content.products.slice(0, 4).map((p) => ({
-        label: p.name,
-        to: buildPagePath(basePath, pages.includes('catalog') ? 'catalog' : 'home'),
-      }))
-    : [];
+  const footerOfferings =
+    Array.isArray(content.services) && content.services.length > 0
+      ? content.services.slice(0, 4).map((s) => ({
+          label: typeof s === 'string' ? s : s.title || s.name || 'Service',
+          to: buildPagePath(
+            basePath,
+            pages.includes('services')
+              ? 'services'
+              : pages.includes('catalog')
+              ? 'catalog'
+              : 'home'
+          ),
+        }))
+      : Array.isArray(content.products) && content.products.length > 0
+      ? content.products.slice(0, 4).map((p) => ({
+          label: p.name || p.title || 'Product',
+          to: buildPagePath(basePath, pages.includes('catalog') ? 'catalog' : 'home'),
+        }))
+      : [];
 
   const rating = content.rating || '4.9';
   const reviewCount = content.review_count || '120+';
@@ -92,44 +111,40 @@ export default function TemplateShell({
             : 'border-b border-slate-200/50 bg-white/90 backdrop-blur'
         }`}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          {/* Left: Logo / Monogram + Business Name */}
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+          {/* Brand Slot */}
           <Link
             to={buildPagePath(basePath, 'home')}
-            className="flex min-w-0 items-center gap-2.5"
+            className="flex min-w-0 items-center"
+            aria-label={businessName}
           >
-            {content.logo_url ? (
+            {hasValidLogo ? (
               <img
                 src={content.logo_url}
                 alt={businessName}
-                className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-sm"
+                referrerPolicy="no-referrer"
+                onError={() => setLogoFailed(true)}
+                className="h-9 md:h-11 w-auto max-w-[200px] object-contain object-left rounded-none"
               />
             ) : (
-              <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center text-xs font-bold tracking-wider text-white shadow-sm ${tokens.buttonRadius}`}
-                style={{ backgroundColor: tokens.primary }}
-              >
-                {logoIcon || initials}
+              <div className="flex items-center gap-2.5">
+                <div
+                  className="h-9 w-9 rounded-lg flex items-center justify-center text-white font-bold text-sm shrink-0"
+                  style={{ backgroundColor: tokens.accent || '#0F172A' }}
+                >
+                  {businessName?.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
+                </div>
+                <span
+                  className="font-bold text-lg tracking-tight whitespace-nowrap"
+                  style={{ ...tokens.headingStyle, color: tokens.primary }}
+                >
+                  {businessName}
+                </span>
               </div>
             )}
-            <div className="min-w-0">
-              <p
-                className={`truncate text-base font-bold leading-tight sm:text-lg ${
-                  isEditorial ? 'tracking-wide' : 'tracking-tight'
-                }`}
-                style={{ ...tokens.headingStyle, color: tokens.primary }}
-              >
-                {businessName}
-              </p>
-              {tagline && !isEditorial && (
-                <p className="hidden truncate text-[11px] text-slate-500 sm:block">
-                  {tagline}
-                </p>
-              )}
-            </div>
           </Link>
 
-          {/* Center: Navigation Links with pill-style active indicator */}
+          {/* Center: Navigation Links */}
           <nav
             aria-label="Primary navigation"
             className="hidden items-center gap-1 md:flex"
@@ -172,7 +187,7 @@ export default function TemplateShell({
                 href={resolvedCtaHref}
                 target={resolvedCtaHref.startsWith('http') ? '_blank' : undefined}
                 rel={resolvedCtaHref.startsWith('http') ? 'noreferrer' : undefined}
-                className={`hidden items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:opacity-90 hover:shadow sm:inline-flex sm:text-sm ${
+                className={`hidden min-h-[40px] items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:opacity-90 hover:shadow sm:inline-flex sm:text-sm ${
                   isEditorial ? 'uppercase tracking-[0.12em] text-[11px]' : ''
                 } ${tokens.buttonRadius}`}
                 style={{ backgroundColor: tokens.accent }}
@@ -182,7 +197,7 @@ export default function TemplateShell({
             ) : (
               <Link
                 to={resolvedCtaHref}
-                className={`hidden items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:opacity-90 hover:shadow sm:inline-flex sm:text-sm ${
+                className={`hidden min-h-[40px] items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:opacity-90 hover:shadow sm:inline-flex sm:text-sm ${
                   isEditorial ? 'uppercase tracking-[0.12em] text-[11px]' : ''
                 } ${tokens.buttonRadius}`}
                 style={{ backgroundColor: tokens.accent }}
@@ -196,7 +211,7 @@ export default function TemplateShell({
               onClick={() => setMenuOpen((v) => !v)}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
-              className={`inline-flex items-center justify-center rounded-lg border p-2 md:hidden ${
+              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border p-2 md:hidden ${
                 isEditorial
                   ? 'border-stone-300 text-stone-800 hover:bg-stone-100'
                   : 'border-slate-200 text-slate-700 hover:bg-slate-100'
@@ -222,17 +237,35 @@ export default function TemplateShell({
                 : 'border-slate-200 bg-white'
             }`}
           >
-            <div className="flex items-center justify-between border-b border-slate-200/70 px-4 py-3.5">
-              <span
-                className="text-base font-bold"
-                style={{ ...tokens.headingStyle, color: tokens.primary }}
-              >
-                {businessName}
-              </span>
+            <div className="flex items-center justify-between border-b border-slate-200/70 px-4 py-3">
+              {hasValidLogo ? (
+                <img
+                  src={content.logo_url}
+                  alt={businessName}
+                  referrerPolicy="no-referrer"
+                  onError={() => setLogoFailed(true)}
+                  className="h-9 md:h-11 w-auto max-w-[200px] object-contain object-left rounded-none"
+                />
+              ) : (
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className="h-9 w-9 rounded-lg flex items-center justify-center text-white font-bold text-sm shrink-0"
+                    style={{ backgroundColor: tokens.accent || '#0F172A' }}
+                  >
+                    {businessName?.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
+                  </div>
+                  <span
+                    className="font-bold text-lg tracking-tight whitespace-nowrap"
+                    style={{ ...tokens.headingStyle, color: tokens.primary }}
+                  >
+                    {businessName}
+                  </span>
+                </div>
+              )}
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -246,7 +279,7 @@ export default function TemplateShell({
                     key={page}
                     to={buildPagePath(basePath, page)}
                     onClick={() => setMenuOpen(false)}
-                    className={`rounded-xl px-4 py-3 text-sm font-semibold transition ${
+                    className={`flex min-h-[44px] items-center rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
                       isActive ? 'text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100'
                     }`}
                     style={isActive ? { backgroundColor: tokens.primary } : undefined}
@@ -261,7 +294,7 @@ export default function TemplateShell({
                   target={resolvedCtaHref.startsWith('http') ? '_blank' : undefined}
                   rel={resolvedCtaHref.startsWith('http') ? 'noreferrer' : undefined}
                   onClick={() => setMenuOpen(false)}
-                  className={`mt-3 flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-white ${tokens.buttonRadius}`}
+                  className={`mt-3 flex min-h-[44px] items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white ${tokens.buttonRadius}`}
                   style={{ backgroundColor: tokens.accent }}
                 >
                   {ctaLabel}
@@ -270,7 +303,7 @@ export default function TemplateShell({
                 <Link
                   to={resolvedCtaHref}
                   onClick={() => setMenuOpen(false)}
-                  className={`mt-3 flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-white ${tokens.buttonRadius}`}
+                  className={`mt-3 flex min-h-[44px] items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white ${tokens.buttonRadius}`}
                   style={{ backgroundColor: tokens.accent }}
                 >
                   {ctaLabel}
@@ -286,34 +319,36 @@ export default function TemplateShell({
 
       {/* Complete 4-Column Footer */}
       <footer
-        className={`border-t px-4 pb-8 pt-14 sm:px-6 ${
+        className={`border-t px-4 pb-8 pt-12 sm:px-6 lg:px-8 ${
           isEditorial
             ? 'border-stone-800 bg-stone-950 text-stone-300'
             : 'border-slate-800 bg-slate-950 text-slate-300'
         }`}
       >
-        <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-7xl gap-8 sm:grid-cols-2 lg:grid-cols-12">
           {/* 1. Brand Column */}
           <div className="lg:col-span-4">
-            <div className="flex items-center gap-2.5">
-              {content.logo_url ? (
-                <img
-                  src={content.logo_url}
-                  alt={businessName}
-                  className="h-9 w-9 rounded-lg object-cover"
-                />
-              ) : (
+            {hasValidLogo ? (
+              <img
+                src={content.logo_url}
+                alt={businessName}
+                referrerPolicy="no-referrer"
+                onError={() => setLogoFailed(true)}
+                className="h-9 md:h-11 w-auto max-w-[200px] object-contain object-left rounded-none"
+              />
+            ) : (
+              <div className="flex items-center gap-2.5">
                 <div
-                  className={`flex h-9 w-9 items-center justify-center text-xs font-bold text-white ${tokens.buttonRadius}`}
-                  style={{ backgroundColor: tokens.accent }}
+                  className="h-9 w-9 rounded-lg flex items-center justify-center text-white font-bold text-sm shrink-0"
+                  style={{ backgroundColor: tokens.accent || '#0F172A' }}
                 >
-                  {logoIcon || initials}
+                  {businessName?.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
                 </div>
-              )}
-              <p className="text-lg font-semibold text-white" style={tokens.headingStyle}>
-                {businessName}
-              </p>
-            </div>
+                <span className="font-bold text-lg tracking-tight whitespace-nowrap text-white">
+                  {businessName}
+                </span>
+              </div>
+            )}
             {tagline && (
               <p className="mt-3 max-w-xs text-xs leading-relaxed text-slate-400">
                 {tagline}
@@ -431,7 +466,7 @@ export default function TemplateShell({
           </div>
         </div>
 
-        <div className="mx-auto mt-12 flex max-w-6xl flex-col items-center justify-between gap-2 border-t border-white/10 pt-6 text-[11px] text-slate-500 sm:flex-row">
+        <div className="mx-auto mt-10 flex max-w-7xl flex-col items-center justify-between gap-2 border-t border-white/10 pt-6 text-[11px] text-slate-500 sm:flex-row">
           <p>© 2026 {businessName}. All rights reserved.</p>
           <a
             href="https://abhiview.in"
@@ -445,9 +480,9 @@ export default function TemplateShell({
         </div>
       </footer>
 
-      {/* Floating WhatsApp Widget with subtle pulse ring & desktop tooltip */}
+      {/* Floating WhatsApp Widget tucked at bottom-4 right-4 */}
       {waUrl && (
-        <div className="group fixed bottom-5 right-5 z-40 flex items-center gap-2.5">
+        <div className="group fixed bottom-4 right-4 z-40 flex items-center gap-2.5">
           <span className="pointer-events-none hidden translate-x-1 rounded-full bg-slate-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 sm:inline-block">
             {waLabel}
           </span>
@@ -456,7 +491,7 @@ export default function TemplateShell({
             target="_blank"
             rel="noreferrer"
             aria-label="Chat on WhatsApp"
-            className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl transition-transform hover:scale-105"
+            className="relative flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl transition-transform hover:scale-105 md:h-13 md:w-13"
           >
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25D366] opacity-25" />
             <MessageCircle className="relative h-6 w-6" />
