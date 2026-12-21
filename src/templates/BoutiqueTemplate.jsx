@@ -289,7 +289,7 @@ export default function BoutiqueTemplate({ demo, subPath = '', basePath = '' }) 
               </Link>
             </div>
 
-            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-10 grid grid-cols-2 gap-3.5 sm:gap-6 lg:grid-cols-4">
               {catalogItems.slice(0, 4).map((product, idx) => (
                 <button
                   key={product.id || idx}
@@ -353,8 +353,8 @@ export default function BoutiqueTemplate({ demo, subPath = '', basePath = '' }) 
               </h1>
             </div>
 
-            {/* Category Filter Pills */}
-            <div className="flex flex-wrap gap-2">
+            {/* Category Filter Pills (horizontal scroll on mobile) */}
+            <div className="no-scrollbar -mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0">
               {categories.map((cat) => {
                 const active = selectedCategory === cat;
                 return (
@@ -362,7 +362,7 @@ export default function BoutiqueTemplate({ demo, subPath = '', basePath = '' }) 
                     key={cat}
                     type="button"
                     onClick={() => setSelectedCategory(cat)}
-                    className={`border px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] transition ${tokens.buttonRadius} ${
+                    className={`shrink-0 border px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition ${tokens.buttonRadius} ${
                       active ? 'text-white' : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-100'
                     }`}
                     style={
@@ -378,7 +378,7 @@ export default function BoutiqueTemplate({ demo, subPath = '', basePath = '' }) 
             </div>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {filteredProducts.map((product, idx) => {
               const orderUrl = buildWhatsappUrl(
                 contact.whatsapp,

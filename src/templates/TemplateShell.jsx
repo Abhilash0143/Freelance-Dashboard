@@ -111,7 +111,7 @@ export default function TemplateShell({
             : 'border-b border-slate-200/50 bg-white/90 backdrop-blur'
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 sm:py-3 lg:px-8">
           {/* Brand Slot */}
           <Link
             to={buildPagePath(basePath, 'home')}
@@ -124,7 +124,7 @@ export default function TemplateShell({
                 alt={businessName}
                 referrerPolicy="no-referrer"
                 onError={() => setLogoFailed(true)}
-                className="h-9 md:h-11 w-auto max-w-[200px] object-contain object-left rounded-none"
+                className="h-8 w-auto max-w-[165px] object-contain object-left rounded-none sm:h-9 md:h-11 sm:max-w-[200px]"
               />
             ) : (
               <div className="flex items-center gap-2.5">
@@ -135,7 +135,7 @@ export default function TemplateShell({
                   {businessName?.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
                 </div>
                 <span
-                  className="font-bold text-lg tracking-tight whitespace-nowrap"
+                  className="truncate text-base font-bold tracking-tight whitespace-nowrap sm:text-lg"
                   style={{ ...tokens.headingStyle, color: tokens.primary }}
                 >
                   {businessName}

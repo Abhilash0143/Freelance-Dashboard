@@ -40,6 +40,18 @@
   }
 }
 
+/* Native-feeling mobile horizontal scrollbars */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Crisp A4 Document Preview Sheet */
 .a4-sheet {
   width: 100%;

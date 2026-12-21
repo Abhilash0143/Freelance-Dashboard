@@ -10,6 +10,8 @@ import {
   ShieldCheck,
   Sparkles,
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   CheckCircle2,
   Stethoscope,
   Plus,
@@ -111,6 +113,158 @@ function getServiceTitle(service) {
 function getServiceDesc(service) {
   if (!service || typeof service === 'string') return '';
   return service.description || service.desc || '';
+}
+
+function MobileStackedServiceCarousel({ services = [], contact, business_name, tokens, basePath }) {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const count = services.length;
+
+  if (!count) return null;
+
+  function prev() {
+    setActiveIdx((i) => (i - 1 + count) % count);
+  }
+  function next() {
+    setActiveIdx((i) => (i + 1) % count);
+  }
+
+  return (
+    <div className="md:hidden">
+      <div className="relative mx-auto h-[370px] w-full overflow-hidden">
+        {services.map((service, idx) => {
+          const offset = (idx - activeIdx + count) % count;
+          let slot = 'hidden';
+          if (offset === 0) slot = 'center';
+          else if (offset === 1) slot = 'right';
+          else if (offset === count - 1) slot = 'left';
+
+          if (slot === 'hidden') return null;
+
+          const title = getServiceTitle(service);
+          const desc = getServiceDesc(service);
+          const cardImg = resolveImageSrc(
+            service.image || service,
+            FALLBACK_SERVICE_IMAGES[idx % FALLBACK_SERVICE_IMAGES.length]
+          );
+          const priceHint = service.price_hint || service.price || service.duration || 'Consultation';
+          const bookUrl = buildWhatsappUrl(
+            contact.whatsapp,
+            business_name,
+            `Hello ${business_name}, I would like to book a slot for ${title}.`
+          );
+
+          const positionCls =
+            slot === 'center'
+              ? 'left-1/2 z-20 w-[78%] -translate-x-1/2 scale-100 opacity-100 blur-0 shadow-2xl'
+              : slot === 'left'
+              ? 'left-0 z-10 w-[72%] -translate-x-[18%] scale-[0.86] opacity-70 blur-[2.5px] shadow-md cursor-pointer'
+              : 'right-0 z-10 w-[72%] translate-x-[18%] scale-[0.86] opacity-70 blur-[2.5px] shadow-md cursor-pointer';
+
+          return (
+            <div
+              key={idx}
+              onClick={() => {
+                if (slot === 'left') prev();
+                if (slot === 'right') next();
+              }}
+              className={`absolute top-2 flex h-[346px] flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white transition-all duration-300 ease-out ${positionCls}`}
+            >
+              <div className="relative h-44 w-full shrink-0 overflow-hidden bg-slate-100">
+                <img
+                  src={cardImg}
+                  alt={title}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  onError={handleImgError}
+                  className="h-full w-full object-cover"
+                />
+                {service.category && (
+                  <span
+                    className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm"
+                    style={{ color: tokens.primary }}
+                  >
+                    {service.category}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-1 flex-col p-5">
+                <h3 className="mb-1.5 line-clamp-1 text-base font-bold text-slate-900">
+                  {title}
+                </h3>
+                <p className="mb-4 line-clamp-2 text-sm leading-relaxed text-slate-600">
+                  {desc || 'Personalized care delivered with gentle modern techniques.'}
+                </p>
+
+                <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-3">
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                    {priceHint}
+                  </span>
+                  {slot === 'center' && (
+                    bookUrl ? (
+                      <a
+                        href={bookUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-bold"
+                        style={{ color: tokens.accent }}
+                      >
+                        Book <ArrowRight className="h-3.5 w-3.5" />
+                      </a>
+                    ) : (
+                      <Link
+                        to={buildPagePath(basePath, 'contact')}
+                        className="inline-flex items-center gap-1 text-xs font-bold"
+                        style={{ color: tokens.accent }}
+                      >
+                        Book <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    )
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Carousel Controls */}
+      <div className="mt-3 flex items-center justify-center gap-4">
+        <button
+          type="button"
+          onClick={prev}
+          aria-label="Previous service"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-800 shadow-sm active:scale-95"
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+
+        <div className="flex items-center gap-1.5">
+          {services.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => setActiveIdx(i)}
+              aria-label={`Go to service ${i + 1}`}
+              className={`h-2 rounded-full transition-all ${
+                i === activeIdx ? 'w-5' : 'w-2 bg-slate-300'
+              }`}
+              style={i === activeIdx ? { backgroundColor: tokens.accent } : undefined}
+            />
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={next}
+          aria-label="Next service"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-800 shadow-sm active:scale-95"
+        >
+          <ChevronRight className="h-5 w-5" />
+        </button>
+      </div>
+    </div>
+  );
 }
 
 function FaqAccordion({ items = [], tokens }) {
@@ -346,7 +500,7 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
       {activePage === 'home' && (
         <>
           {/* 1. Full-Bleed Hero Banner */}
-          <section className="relative flex min-h-[70vh] items-center overflow-hidden bg-slate-950 pb-14 pt-14 text-white md:min-h-[82vh] md:pb-20">
+          <section className="relative flex min-h-[62vh] items-center overflow-hidden bg-slate-950 pb-14 pt-12 text-white md:min-h-[82vh] md:pb-20 md:pt-14">
             {heroImageSrc && (
               <img
                 src={heroImageSrc}
@@ -366,7 +520,7 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
                 </span>
 
                 <h1
-                  className="mt-5 text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-6xl"
+                  className="mt-4 text-[28px] font-bold leading-tight tracking-tight sm:mt-5 sm:text-4xl lg:text-6xl"
                   style={tokens.headingStyle}
                 >
                   {heroTitle}
@@ -477,81 +631,93 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
               </div>
 
               {services.length > 0 ? (
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                  {services.map((service, idx) => {
-                    const title = getServiceTitle(service);
-                    const desc = getServiceDesc(service);
-                    const cardImg = resolveImageSrc(
-                      service.image || service,
-                      FALLBACK_SERVICE_IMAGES[idx % FALLBACK_SERVICE_IMAGES.length]
-                    );
-                    const priceHint = service.price_hint || service.price || service.duration || 'Consultation';
-                    const bookUrl = buildWhatsappUrl(
-                      contact.whatsapp,
-                      business_name,
-                      `Hello ${business_name}, I would like to book a slot for ${title}.`
-                    );
+                <>
+                  {/* Mobile: 3D Stacked Carousel with Blurred Side Cards */}
+                  <MobileStackedServiceCarousel
+                    services={services}
+                    contact={contact}
+                    business_name={business_name}
+                    tokens={tokens}
+                    basePath={basePath}
+                  />
 
-                    return (
-                      <div
-                        key={idx}
-                        className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-                      >
-                        <div className="relative h-44 w-full overflow-hidden bg-slate-100">
-                          <img
-                            src={cardImg}
-                            alt={title}
-                            loading="lazy"
-                            onError={handleImgError}
-                            className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
-                          />
-                          {service.category && (
-                            <span
-                              className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold backdrop-blur-sm"
-                              style={{ color: tokens.primary }}
-                            >
-                              {service.category}
-                            </span>
-                          )}
-                        </div>
+                  {/* Tablet / Desktop: Uniform 4-Column Grid */}
+                  <div className="hidden gap-5 md:grid md:grid-cols-2 lg:grid-cols-4">
+                    {services.map((service, idx) => {
+                      const title = getServiceTitle(service);
+                      const desc = getServiceDesc(service);
+                      const cardImg = resolveImageSrc(
+                        service.image || service,
+                        FALLBACK_SERVICE_IMAGES[idx % FALLBACK_SERVICE_IMAGES.length]
+                      );
+                      const priceHint = service.price_hint || service.price || service.duration || 'Consultation';
+                      const bookUrl = buildWhatsappUrl(
+                        contact.whatsapp,
+                        business_name,
+                        `Hello ${business_name}, I would like to book a slot for ${title}.`
+                      );
 
-                        <div className="flex flex-1 flex-col p-5">
-                          <h3 className="mb-1.5 line-clamp-1 text-base font-bold text-slate-900">
-                            {title}
-                          </h3>
-                          <p className="mb-4 line-clamp-2 text-sm leading-relaxed text-slate-600">
-                            {desc || 'Personalized care delivered with gentle modern techniques.'}
-                          </p>
-
-                          <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-3">
-                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
-                              {priceHint}
-                            </span>
-                            {bookUrl ? (
-                              <a
-                                href={bookUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-1 text-xs font-bold transition hover:opacity-80"
-                                style={{ color: tokens.accent }}
+                      return (
+                        <div
+                          key={idx}
+                          className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                        >
+                          <div className="relative h-44 w-full overflow-hidden bg-slate-100">
+                            <img
+                              src={cardImg}
+                              alt={title}
+                              loading="lazy"
+                              onError={handleImgError}
+                              className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                            />
+                            {service.category && (
+                              <span
+                                className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold backdrop-blur-sm"
+                                style={{ color: tokens.primary }}
                               >
-                                Book <ArrowRight className="h-3.5 w-3.5" />
-                              </a>
-                            ) : (
-                              <Link
-                                to={buildPagePath(basePath, 'contact')}
-                                className="inline-flex items-center gap-1 text-xs font-bold"
-                                style={{ color: tokens.accent }}
-                              >
-                                Book <ArrowRight className="h-3.5 w-3.5" />
-                              </Link>
+                                {service.category}
+                              </span>
                             )}
                           </div>
+
+                          <div className="flex flex-1 flex-col p-5">
+                            <h3 className="mb-1.5 line-clamp-1 text-base font-bold text-slate-900">
+                              {title}
+                            </h3>
+                            <p className="mb-4 line-clamp-2 text-sm leading-relaxed text-slate-600">
+                              {desc || 'Personalized care delivered with gentle modern techniques.'}
+                            </p>
+
+                            <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-3">
+                              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                                {priceHint}
+                              </span>
+                              {bookUrl ? (
+                                <a
+                                  href={bookUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 text-xs font-bold transition hover:opacity-80"
+                                  style={{ color: tokens.accent }}
+                                >
+                                  Book <ArrowRight className="h-3.5 w-3.5" />
+                                </a>
+                              ) : (
+                                <Link
+                                  to={buildPagePath(basePath, 'contact')}
+                                  className="inline-flex items-center gap-1 text-xs font-bold"
+                                  style={{ color: tokens.accent }}
+                                >
+                                  Book <ArrowRight className="h-3.5 w-3.5" />
+                                </Link>
+                              )}
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                      );
+                    })}
+                  </div>
+                </>
               ) : (
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
                   Treatments list coming soon. Message us on WhatsApp for details.
@@ -727,7 +893,7 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
               </div>
 
               {rawReviews.length > 0 ? (
-                <div className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:overflow-visible md:pb-0">
+                <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0">
                   {rawReviews.map((review, idx) => {
                     const author = review.author || review.name || 'Verified Patient';
                     const quote = review.text || review.quote || '';
@@ -791,11 +957,11 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                 {normalizedGallery.slice(0, 4).map((item, idx) => (
                   <div
                     key={idx}
-                    className={`group relative h-56 overflow-hidden bg-slate-200 shadow-sm ${tokens.imageRadius}`}
+                    className={`group relative h-40 overflow-hidden bg-slate-200 shadow-sm sm:h-56 ${tokens.imageRadius}`}
                   >
                     <img
                       src={item.src}
@@ -1133,8 +1299,8 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
           {/* Filter Pills & Uniform 4-Column Grid */}
           <section className="bg-slate-50 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] py-12 [background-size:20px_20px] md:py-16">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex flex-wrap gap-2">
+              <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="no-scrollbar -mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
                   {['All', ...serviceCategories].map((cat) => {
                     const active = selectedServiceCat === cat;
                     return (
@@ -1142,7 +1308,7 @@ export default function ClinicTemplate({ demo, subPath = '', basePath = '' }) {
                         key={cat}
                         type="button"
                         onClick={() => setSelectedServiceCat(cat)}
-                        className={`rounded-full px-4 py-2 text-xs font-bold transition ${
+                        className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${
                           active
                             ? 'text-white shadow-sm'
                             : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'

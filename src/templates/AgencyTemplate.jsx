@@ -428,7 +428,7 @@ export default function AgencyTemplate({ demo, subPath = '', basePath = '' }) {
           <>
             {/* Hero */}
             <section
-              className="relative flex min-h-[72vh] items-center overflow-hidden bg-slate-950 py-16 text-white md:min-h-[82vh]"
+              className="relative flex min-h-[64vh] items-center overflow-hidden bg-slate-950 py-12 text-white sm:py-16 md:min-h-[82vh]"
               style={{ backgroundColor: primary }}
             >
               <img
@@ -572,8 +572,7 @@ export default function AgencyTemplate({ demo, subPath = '', basePath = '' }) {
 
                 <div
                   ref={servicesSliderRef}
-                  className="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0"
-                  style={{ scrollbarWidth: 'thin' }}
+                  className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:gap-5 sm:px-0 sm:pb-4"
                 >
                   {services.map((service, idx) => {
                     const title = service.title || service.name || 'Service';
@@ -702,7 +701,7 @@ export default function AgencyTemplate({ demo, subPath = '', basePath = '' }) {
                       </h2>
                     </div>
                   </div>
-                  <div className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:overflow-visible md:pb-0">
+                  <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0">
                     {rawReviews.map((review, idx) => (
                       <blockquote
                         key={idx}
@@ -749,9 +748,9 @@ export default function AgencyTemplate({ demo, subPath = '', basePath = '' }) {
 
             <section className="bg-white py-12 md:py-16">
               <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                {/* Category Filter Pills */}
-                <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex flex-wrap gap-2">
+                {/* Category Filter Pills (horizontal scroll on mobile) */}
+                <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="no-scrollbar -mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
                     {serviceCategories.map((cat) => {
                       const active = selectedServiceCat === cat;
                       return (
@@ -759,7 +758,7 @@ export default function AgencyTemplate({ demo, subPath = '', basePath = '' }) {
                           key={cat}
                           type="button"
                           onClick={() => setSelectedServiceCat(cat)}
-                          className={`rounded-full px-4 py-2 text-xs font-bold transition ${
+                          className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${
                             active
                               ? 'text-white shadow'
                               : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
